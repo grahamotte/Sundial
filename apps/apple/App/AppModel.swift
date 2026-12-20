@@ -157,6 +157,13 @@ final class AppModel {
         }
     }
 
+    func stop(_ run: RunRecord) {
+        guard run.status() == .running else { return }
+        if kill(run.processID, SIGTERM) != 0 {
+            errorMessage = "Sundial could not stop \(run.jobName): \(String(cString: strerror(errno)))"
+        }
+    }
+
     func revealLaunchAgent(_ job: Job) {
         let url = launchAgents.plistURL(for: job)
         if FileManager.default.fileExists(atPath: url.path) {
