@@ -219,6 +219,36 @@ final class JobRunnerTests: XCTestCase {
         XCTAssertEqual(RunStore(directory: paths.runsDirectory).records()[0].signal, 9)
     }
 
+    func testRecordsAStoppedRunInTheRecordAndLog() throws {
+        let clock = Clock(utcDate(2026, 11, 7, 16, 3, 4))
+        launcher.output = "pulling\n"
+        launcher.outcome = ProcessOutcome(exitCode: nil, signal: 15, stopped: true)
+        launcher.duringRun = { clock.date = utcDate(2026, 11, 7, 16, 5, 0) }
+        XCTAssertEqual(try runner(clock: clock).run(jobID: job.id.uuidString), 143)
+
+        let record = store.records()[0]
+        XCTAssertTrue(record.stopped)
+        XCTAssertEqual(record.signal, 15)
+        XCTAssertEqual(record.finishedAt, utcDate(2026, 11, 7, 16, 5, 0))
+        XCTAssertEqual(record.status { _ in false }, .stopped)
+        XCTAssertEqual(store.log(for: record.id), "pulling\nSundial: stopped at 16:05:00\n")
+    }
+
+    func testAStoppedCommandThatExitsCleanlyIsStillStopped() throws {
+        launcher.outcome = ProcessOutcome(exitCode: 0, signal: nil, stopped: true)
+        XCTAssertEqual(try runner().run(jobID: job.id.uuidString), 0)
+        XCTAssertEqual(store.records()[0].status { _ in false }, .stopped)
+    }
+
+    func testUnstoppedRunsAreNotMarkedStopped() throws {
+        launcher.outcome = ProcessOutcome(exitCode: nil, signal: 15)
+        XCTAssertEqual(try runner().run(jobID: job.id.uuidString), 143)
+        let record = store.records()[0]
+        XCTAssertFalse(record.stopped)
+        XCTAssertEqual(record.status { _ in false }, .failed)
+        XCTAssertFalse(store.log(for: record.id).contains("stopped"))
+    }
+
     func testRecordsLaunchFailuresInLog() throws {
         launcher.error = CocoaError(.fileNoSuchFile)
         XCTAssertEqual(try runner().run(jobID: job.id.uuidString), 127)

@@ -8,7 +8,8 @@ final class RunRecordTests: XCTestCase {
         signal: Int32? = nil,
         commandStartedAt: Date? = utcDate(2026, 10, 25, 12, 0, 0),
         sleeps: [RunRecord.Sleep] = [],
-        skipped: Bool = false
+        skipped: Bool = false,
+        stopped: Bool = false
     ) -> RunRecord {
         RunRecord(
             id: "1",
@@ -22,7 +23,8 @@ final class RunRecordTests: XCTestCase {
             signal: signal,
             processID: 123,
             sleeps: sleeps,
-            skipped: skipped
+            skipped: skipped,
+            stopped: stopped
         )
     }
 
@@ -47,6 +49,40 @@ final class RunRecordTests: XCTestCase {
         XCTAssertFalse(RunRecord.Status.skipped.isFailure)
         XCTAssertFalse(RunRecord.Status.skipped.isActive)
         XCTAssertEqual(RunRecord.Status.skipped.title, "Skipped")
+    }
+
+    func testStoppedStatus() {
+        XCTAssertEqual(record(finished: true, signal: 15, stopped: true).status { _ in false }, .stopped)
+        XCTAssertEqual(record(finished: true, exitCode: 0, stopped: true).status { _ in false }, .stopped)
+        XCTAssertEqual(record(finished: false, stopped: true).status { $0 == 123 }, .running)
+        XCTAssertEqual(record(finished: true, commandStartedAt: nil, skipped: true, stopped: true).status { _ in false }, .skipped)
+        XCTAssertEqual(record(finished: true, signal: 15, stopped: true).durationText(status: .stopped), "42s")
+        XCTAssertEqual(record(finished: true, signal: 15, stopped: true).outcome, "Signal 15")
+        XCTAssertFalse(RunRecord.Status.stopped.isFailure)
+        XCTAssertFalse(RunRecord.Status.stopped.isActive)
+        XCTAssertEqual(RunRecord.Status.stopped.title, "Stopped")
+    }
+
+    func testOnlyPassesAndFailuresAreVerdicts() {
+        XCTAssertTrue(RunRecord.Status.succeeded.isVerdict)
+        XCTAssertTrue(RunRecord.Status.failed.isVerdict)
+        XCTAssertTrue(RunRecord.Status.interrupted.isVerdict)
+        XCTAssertFalse(RunRecord.Status.stopped.isVerdict)
+        XCTAssertFalse(RunRecord.Status.skipped.isVerdict)
+        XCTAssertFalse(RunRecord.Status.running.isVerdict)
+        XCTAssertFalse(RunRecord.Status.waiting.isVerdict)
+    }
+
+    func testStoppedRoundTripsAndDefaultsToFalse() throws {
+        let stopped = record(finished: true, signal: 15, stopped: true)
+        let encoded = try JSONEncoder().encode(stopped)
+        XCTAssertEqual(try JSONDecoder().decode(RunRecord.self, from: encoded), stopped)
+        var object = try JSONSerialization.jsonObject(with: encoded) as! [String: Any]
+        XCTAssertEqual(object["stopped"] as? Bool, true)
+        object.removeValue(forKey: "stopped")
+        let decoded = try JSONDecoder().decode(RunRecord.self, from: JSONSerialization.data(withJSONObject: object))
+        XCTAssertFalse(decoded.stopped)
+        XCTAssertEqual(decoded.status { _ in false }, .failed)
     }
 
     func testSkippedRoundTripsAndDefaultsToFalse() throws {

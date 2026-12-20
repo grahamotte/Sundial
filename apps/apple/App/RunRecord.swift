@@ -8,6 +8,7 @@ nonisolated struct RunRecord: Codable, Identifiable, Hashable {
         case succeeded
         case failed
         case interrupted
+        case stopped
         case skipped
 
         var title: String {
@@ -17,12 +18,14 @@ nonisolated struct RunRecord: Codable, Identifiable, Hashable {
             case .succeeded: return "Succeeded"
             case .failed: return "Failed"
             case .interrupted: return "Interrupted"
+            case .stopped: return "Stopped"
             case .skipped: return "Skipped"
             }
         }
 
         var isFailure: Bool { self == .failed || self == .interrupted }
         var isActive: Bool { self == .waiting || self == .running }
+        var isVerdict: Bool { !isActive && self != .stopped && self != .skipped }
     }
 
     struct Sleep: Codable, Hashable {
@@ -42,6 +45,7 @@ nonisolated struct RunRecord: Codable, Identifiable, Hashable {
     var processID: Int32
     var sleeps: [Sleep] = []
     var skipped = false
+    var stopped = false
 
     func status(isProcessAlive: (Int32) -> Bool = RunRecord.isProcessAlive) -> Status {
         if skipped { return .skipped }
@@ -49,6 +53,7 @@ nonisolated struct RunRecord: Codable, Identifiable, Hashable {
             guard isProcessAlive(processID) else { return .interrupted }
             return commandStartedAt == nil ? .waiting : .running
         }
+        if stopped { return .stopped }
         return exitCode == 0 && signal == nil ? .succeeded : .failed
     }
 
@@ -113,7 +118,7 @@ nonisolated struct RunRecord: Codable, Identifiable, Hashable {
 
 nonisolated extension RunRecord {
     private enum CodingKeys: String, CodingKey {
-        case id, jobID, jobName, command, startedAt, commandStartedAt, finishedAt, exitCode, signal, processID, sleeps, skipped
+        case id, jobID, jobName, command, startedAt, commandStartedAt, finishedAt, exitCode, signal, processID, sleeps, skipped, stopped
     }
 
     init(from decoder: Decoder) throws {
@@ -135,5 +140,6 @@ nonisolated extension RunRecord {
             commandStartedAt = startedAt
         }
         skipped = try container.decodeIfPresent(Bool.self, forKey: .skipped) ?? false
+        stopped = try container.decodeIfPresent(Bool.self, forKey: .stopped) ?? false
     }
 }

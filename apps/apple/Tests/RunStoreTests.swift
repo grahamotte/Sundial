@@ -39,6 +39,18 @@ final class RunStoreTests: XCTestCase {
         XCTAssertEqual(finished.processID, 42)
     }
 
+    func testFinishRecordsAStop() throws {
+        let started = utcDate(2026, 10, 25, 9, 2, 10)
+        let record = try store.startCommand(store.begin(job: job, processID: 42, now: started), now: started)
+        let stopped = try store.finish(record, exitCode: nil, signal: 15, stopped: true, now: started.addingTimeInterval(30))
+        XCTAssertEqual(store.records(), [stopped])
+        XCTAssertTrue(stopped.stopped)
+        XCTAssertEqual(stopped.signal, 15)
+        XCTAssertEqual(stopped.duration(), 30)
+        XCTAssertEqual(store.records()[0].status { _ in false }, .stopped)
+        XCTAssertFalse(try store.finish(record, exitCode: 0, signal: nil, now: started).stopped)
+    }
+
     func testSkipFinishesWithoutStartingTheCommand() throws {
         let started = utcDate(2026, 10, 25, 9, 2, 10)
         let record = try store.begin(job: job, processID: 42, now: started)

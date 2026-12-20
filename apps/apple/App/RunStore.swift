@@ -43,11 +43,12 @@ nonisolated struct RunStore {
         return slept
     }
 
-    func finish(_ record: RunRecord, exitCode: Int32?, signal: Int32?, now: Date = Date()) throws -> RunRecord {
+    func finish(_ record: RunRecord, exitCode: Int32?, signal: Int32?, stopped: Bool = false, now: Date = Date()) throws -> RunRecord {
         var finished = record
         finished.finishedAt = now
         finished.exitCode = exitCode
         finished.signal = signal
+        finished.stopped = stopped
         try trimLog(record.id)
         try write(finished)
         return finished

@@ -68,6 +68,11 @@ struct RunListView: View {
                     ForEach(day.runs) { run in
                         RunRow(run: run, showsJobName: jobID == nil)
                             .tag(run.id)
+                            .contextMenu {
+                                if run.status() == .running {
+                                    Button("Stop", systemImage: "stop.fill") { model.stop(run) }
+                                }
+                            }
                             .listRowBackground(RowSelectionBackground(isSelected: model.runSelection == run.id))
                     }
                 }
@@ -190,7 +195,7 @@ struct JobSummaryView: View {
     }
 
     private var history: String {
-        let finished = runs.filter { !$0.status().isActive && $0.status() != .skipped }
+        let finished = runs.filter { $0.status().isVerdict }
         guard !finished.isEmpty else { return "No runs" }
         let failed = finished.filter { $0.status().isFailure }.count
         let passed = finished.count - failed
@@ -230,7 +235,7 @@ struct RunRow: View {
     }
 
     private func detail(_ status: RunRecord.Status) -> String {
-        let result = status.isActive || status == .interrupted || status == .skipped ? status.title : run.outcome ?? status.title
+        let result = status.isActive || [.interrupted, .stopped, .skipped].contains(status) ? status.title : run.outcome ?? status.title
         let outcome = ([result] + run.notes(status: status)).joined(separator: " · ")
         guard showsJobName else { return outcome }
         return run.startedAt.formatted(date: .omitted, time: .shortened) + " · " + outcome

@@ -81,6 +81,17 @@ final class DayArcTests: XCTestCase {
         )
     }
 
+    func testSummaryCountsStoppedRunsWithoutCountingThemAsFailures() {
+        let arc = DayArc(containing: utcDate(2026, 10, 25, 12), calendar: calendar)
+        var stopped = run("s", utcDate(2026, 10, 25, 9), exitCode: nil)
+        stopped.signal = 15
+        stopped.stopped = true
+        XCTAssertEqual(
+            arc.summary([run("a", utcDate(2026, 10, 25, 1)), run("b", utcDate(2026, 10, 25, 2), exitCode: 1), stopped], next: nil, calendar: calendar, locale: locale),
+            "1 passed, 1 failed, 1 stopped."
+        )
+    }
+
     func testSummaryWithoutRunsOmitsNextRunOutsideTheDay() {
         let arc = DayArc(containing: utcDate(2026, 10, 25, 12), calendar: calendar)
         XCTAssertEqual(arc.summary([], next: utcDate(2026, 10, 26, 6), calendar: calendar, locale: locale), "No runs today.")

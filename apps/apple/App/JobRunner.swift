@@ -3,6 +3,7 @@ import Foundation
 struct ProcessOutcome: Equatable {
     var exitCode: Int32?
     var signal: Int32?
+    var stopped = false
 }
 
 protocol ProcessLaunching {
@@ -10,7 +11,11 @@ protocol ProcessLaunching {
 }
 
 struct SystemProcessLauncher: ProcessLaunching {
+    static let killDelay: TimeInterval = 10
+
     func run(executable: URL, arguments: [String], environment: [String: String], directory: URL, output: FileHandle) throws -> ProcessOutcome {
+        let stop = StopSignal()
+        defer { stop.finish() }
         let process = Process()
         process.executableURL = executable
         process.arguments = arguments
@@ -20,11 +25,59 @@ struct SystemProcessLauncher: ProcessLaunching {
         process.standardOutput = output
         process.standardError = output
         try process.run()
+        stop.forward(to: process.processIdentifier)
         process.waitUntilExit()
+        let stopped = stop.finish()
         if process.terminationReason == .uncaughtSignal {
-            return ProcessOutcome(exitCode: nil, signal: process.terminationStatus)
+            return ProcessOutcome(exitCode: nil, signal: process.terminationStatus, stopped: stopped)
         }
-        return ProcessOutcome(exitCode: process.terminationStatus, signal: nil)
+        return ProcessOutcome(exitCode: process.terminationStatus, signal: nil, stopped: stopped)
+    }
+}
+
+nonisolated private final class StopSignal: @unchecked Sendable {
+    private let queue = DispatchQueue(label: "com.grahamotte.sundial.stop")
+    private let source: DispatchSourceSignal
+    private var processGroup: pid_t?
+    private var stopped = false
+    private var finished = false
+
+    init() {
+        signal(SIGTERM, SIG_IGN)
+        source = DispatchSource.makeSignalSource(signal: SIGTERM, queue: queue)
+        source.setEventHandler { [unowned self] in
+            stopped = true
+            terminate()
+        }
+        source.resume()
+    }
+
+    func forward(to processGroup: pid_t) {
+        queue.sync {
+            self.processGroup = processGroup
+            if stopped { terminate() }
+        }
+    }
+
+    @discardableResult
+    func finish() -> Bool {
+        queue.sync {
+            if !finished {
+                finished = true
+                source.cancel()
+                signal(SIGTERM, SIG_DFL)
+            }
+            return stopped
+        }
+    }
+
+    private func terminate() {
+        guard let processGroup, !finished else { return }
+        killpg(processGroup, SIGTERM)
+        queue.asyncAfter(deadline: .now() + SystemProcessLauncher.killDelay) { [self] in
+            guard !finished else { return }
+            killpg(processGroup, SIGKILL)
+        }
     }
 }
 
@@ -99,8 +152,11 @@ struct JobRunner {
         }
         release()
         power.onSleep = nil
+        if outcome.stopped {
+            journal.note("Sundial: stopped at \(JobRunner.time(now(), timeZone: timeZone))", to: output)
+        }
         try? output.close()
-        try journal.finish(exitCode: outcome.exitCode, signal: outcome.signal, now: now())
+        try journal.finish(exitCode: outcome.exitCode, signal: outcome.signal, stopped: outcome.stopped, now: now())
         store.prune(now: now())
         if let signal = outcome.signal { return 128 + signal }
         return outcome.exitCode ?? 1
@@ -202,7 +258,7 @@ nonisolated private final class RunJournal: @unchecked Sendable {
         try lock.withLock { current = try store.skip(current, now: now) }
     }
 
-    func finish(exitCode: Int32?, signal: Int32?, now: Date) throws {
-        try lock.withLock { current = try store.finish(current, exitCode: exitCode, signal: signal, now: now) }
+    func finish(exitCode: Int32?, signal: Int32?, stopped: Bool, now: Date) throws {
+        try lock.withLock { current = try store.finish(current, exitCode: exitCode, signal: signal, stopped: stopped, now: now) }
     }
 }

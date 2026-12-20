@@ -19,6 +19,10 @@ struct RunDetailView: View {
                         .truncationMode(.tail)
                         .textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .leading)
+                    if status == .running {
+                        Button("Stop", systemImage: "stop.fill") { model.stop(run) }
+                            .help("Stop")
+                    }
                     Button("Copy Output", systemImage: "doc.on.doc") {
                         NSPasteboard.general.clearContents()
                         NSPasteboard.general.setString(model.log(for: run), forType: .string)
