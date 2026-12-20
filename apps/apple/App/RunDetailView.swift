@@ -102,9 +102,16 @@ struct LogTextView: NSViewRepresentable {
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
-    func makeNSView(context: Context) -> NSScrollView {
-        let scrollView = NSTextView.scrollableTextView()
-        let textView = scrollView.documentView as! NSTextView
+    func makeNSView(context: Context) -> LogScrollView {
+        let scrollView = LogScrollView()
+        let textView = NSTextView(usingTextLayoutManager: false)
+        textView.minSize = .zero
+        textView.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
+        textView.isVerticallyResizable = true
+        textView.isHorizontallyResizable = false
+        textView.autoresizingMask = [.width]
+        textView.textContainer?.containerSize = NSSize(width: 0, height: CGFloat.greatestFiniteMagnitude)
+        textView.textContainer?.widthTracksTextView = true
         textView.isEditable = false
         textView.isSelectable = true
         textView.isRichText = false
@@ -116,12 +123,14 @@ struct LogTextView: NSViewRepresentable {
         textView.drawsBackground = false
         textView.textContainerInset = NSSize(width: 14, height: 12)
         scrollView.drawsBackground = false
+        scrollView.hasVerticalScroller = true
         scrollView.hasHorizontalScroller = false
+        scrollView.documentView = textView
         context.coordinator.scrollView = scrollView
         return scrollView
     }
 
-    func updateNSView(_ scrollView: NSScrollView, context: Context) {
+    func updateNSView(_ scrollView: LogScrollView, context: Context) {
         let coordinator = context.coordinator
         coordinator.onOutputChange = { hasOutput = $0 }
         guard coordinator.documentID != documentID || coordinator.isLive != isLive else { return }
@@ -130,13 +139,13 @@ struct LogTextView: NSViewRepresentable {
         coordinator.isLive = isLive
         coordinator.monitor = nil
         coordinator.tail = LogTail(url: url)
-        coordinator.refresh(scrollToTop: isNewDocument)
+        coordinator.refresh(scrollToEnd: isNewDocument)
         guard isLive else { return }
         coordinator.monitor = FileMonitor(url: url) { [weak coordinator] in coordinator?.scheduleRefresh() }
     }
 
     final class Coordinator {
-        weak var scrollView: NSScrollView?
+        weak var scrollView: LogScrollView?
         var documentID: String?
         var isLive = false
         var tail: LogTail?
@@ -150,11 +159,11 @@ struct LogTextView: NSViewRepresentable {
             isRefreshScheduled = true
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
                 self?.isRefreshScheduled = false
-                self?.refresh(scrollToTop: false)
+                self?.refresh(scrollToEnd: false)
             }
         }
 
-        func refresh(scrollToTop: Bool) {
+        func refresh(scrollToEnd: Bool) {
             guard let update = tail?.read(), let scrollView, let textView = scrollView.documentView as? NSTextView, let storage = textView.textStorage else { return }
             let wasAtBottom = scrollView.documentVisibleRect.maxY >= textView.bounds.maxY - 4
             switch update {
@@ -164,9 +173,11 @@ struct LogTextView: NSViewRepresentable {
                 let attributes: [NSAttributedString.Key: Any] = [.font: textView.font as Any, .foregroundColor: textView.textColor as Any]
                 storage.append(NSAttributedString(string: text, attributes: attributes))
             }
-            if scrollToTop {
-                textView.scroll(.zero)
-            } else if wasAtBottom {
+            if scrollToEnd {
+                scrollView.scrollsToEndOnLayout = true
+                scrollView.needsLayout = true
+            }
+            if scrollToEnd || wasAtBottom {
                 textView.scrollToEndOfDocument(nil)
             }
             let output = storage.length > 0
@@ -174,5 +185,16 @@ struct LogTextView: NSViewRepresentable {
             hasOutput = output
             DispatchQueue.main.async { [onOutputChange] in onOutputChange(output) }
         }
+    }
+}
+
+final class LogScrollView: NSScrollView {
+    var scrollsToEndOnLayout = false
+
+    override func layout() {
+        super.layout()
+        guard scrollsToEndOnLayout, contentSize.width > 0, contentSize.height > 0 else { return }
+        scrollsToEndOnLayout = false
+        documentView?.scrollToEndOfDocument(nil)
     }
 }
