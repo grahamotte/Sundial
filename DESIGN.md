@@ -193,7 +193,7 @@ The top of the output column: a title-size status icon, the status title in roun
 Paper fill, 1pt hairline border, 8pt corners, 8 by 10pt padding, callout mono, up to 4 lines, selectable.
 
 ### Log View
-A native `NSTextView`: selectable, find bar enabled, not editable, 12pt monospaced in ink on paper, selection in sunlight at 30%. Follows the end of the log while a run is live.
+A native `NSTextView`: selectable, find bar enabled, not editable, 12pt monospaced in ink on paper, selection in sunlight at 30%. Opens at the end of the log and follows it while a run is live.
 
 ### Navigation
 Native sidebar with system glass and `.secondary` subtitles. Settings is a full-width button pinned to the sidebar bottom (8pt corners, quaternary fill selected, quinary on hover). The runs column's header is one toolbar item as wide as the column: the title and subtitle on the left, glass circle Run Now and More buttons on the right. A small segmented All / Failed picker sits in the runs list above the day groups.
