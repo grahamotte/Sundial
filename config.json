@@ -12,7 +12,11 @@
   "site": {
     "title": "Sundial",
     "description": "Schedule local commands on macOS and see every run.",
-    "themeColor": "oklch(0 0 0)"
+    "themeColor": "#fffdf8",
+    "themeColorDark": "#1c1f21",
+    "appLayout": true,
+    "footerNote": "Free forever. Open source under the MIT license.",
+    "image": "/screenshot.webp"
   },
   "subdomains": [
     {

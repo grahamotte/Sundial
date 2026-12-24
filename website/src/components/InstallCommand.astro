@@ -2,14 +2,14 @@
 const { command, class: className } = Astro.props as { command: string; class?: string };
 ---
 
-<div class:list={["flex h-12 max-w-full min-w-0 items-center gap-1 rounded-[10px] border border-hairline pr-1 pl-3 font-mono text-xs sm:pr-1.5 sm:pl-4 sm:text-[0.9375rem]", className]}>
-  <span class="hidden text-muted select-none sm:inline" aria-hidden="true">$</span>
+<div class:list={["flex h-12 max-w-full min-w-0 items-center gap-1 rounded-[10px] border border-line pr-1 pl-3 font-mono text-xs sm:pr-1.5 sm:pl-4 sm:text-[0.9375rem]", className]}>
+  <span class="hidden text-ink-3 select-none sm:inline" aria-hidden="true">$</span>
   <code class="min-w-0 truncate sm:pl-1.5">{command}</code>
   <button
     type="button"
     data-copy={command}
     aria-label="Copy install command"
-    class="ml-1 flex h-9 shrink-0 items-center gap-1.5 rounded-md px-2 sm:px-2.5 font-sans text-sm font-medium text-muted transition-colors duration-150 hover:bg-selection hover:text-ink"
+    class="ml-1 flex h-9 shrink-0 items-center gap-1.5 rounded-md px-2 sm:px-2.5 font-sans text-sm font-medium text-ink-2 transition-colors duration-150 hover:bg-wash hover:text-ink"
   >
     <svg viewBox="0 0 16 16" class="size-4" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
       <rect x="5.5" y="5.5" width="8" height="8" rx="1.75"></rect>

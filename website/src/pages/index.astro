@@ -4,8 +4,9 @@ import InstallCommand from "../components/InstallCommand.astro";
 import Sundial from "../components/Sundial.astro";
 import Weather from "../components/Weather.astro";
 import Layout from "../layouts/Layout.astro";
+import { repoUrl } from "../lib/repo";
 
-const repoUrl = config.apps.marketingUrl;
+const repo = repoUrl(config.githubRepo);
 const install = "brew install grahamotte/tap/sundial";
 
 const states = [
@@ -70,21 +71,21 @@ const plist = `<key>Label</key>
 ---
 
 <Layout>
-  <div class="mx-auto grid w-full max-w-6xl gap-x-16 px-6 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] xl:grid-cols-[minmax(0,1fr)_minmax(0,25rem)]">
+  <div class="mx-auto grid w-full max-w-site gap-x-16 px-6 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] xl:grid-cols-[minmax(0,1fr)_minmax(0,25rem)]">
     <div class="min-w-0">
       <section class="pt-12 sm:pt-20">
-        <h1 class="max-w-xl font-rounded text-[2.5rem] leading-[1.06] font-semibold tracking-[-0.025em] text-balance sm:text-[3.5rem]">
+        <h1 class="max-w-xl font-display text-[2.5rem] leading-[1.06] font-semibold tracking-[-0.025em] text-balance sm:text-[3.5rem]">
           A sundial for your shell commands.
         </h1>
-        <p class="mt-5 max-w-xl text-lg leading-relaxed text-pretty text-muted">
+        <p class="mt-5 max-w-xl text-lg leading-relaxed text-pretty text-ink-2">
           Sundial is a small Mac app that runs your own commands on a schedule and shows, at a glance, whether each run
           passed or failed. Sunshine when it worked. A storm when it didn't.
         </p>
         <div class="mt-9 flex flex-col items-start gap-x-6 gap-y-4 sm:flex-row sm:flex-wrap sm:items-center">
-          <InstallCommand command={install} class="bg-paper" />
-          <a href={`${repoUrl}/releases/latest`} class="text-[0.9375rem] font-medium underline">Or download the app</a>
+          <InstallCommand command={install} class="bg-page" />
+          <a href={`${repo}/releases/latest`} class="text-[0.9375rem] font-medium underline">Or download the app</a>
         </div>
-        <p class="mt-5 text-sm text-muted">
+        <p class="mt-5 text-sm text-ink-2">
           Free and open source. Version {config.apps.version}, for macOS 27 or later. Signed and notarized by Apple.
         </p>
         <div data-hero-dial class="mx-auto mt-14 max-w-sm lg:hidden">
@@ -104,21 +105,21 @@ const plist = `<key>Label</key>
       </section>
 
       <section class="pt-24 md:pt-32">
-        <h2 class="max-w-lg font-rounded text-[1.75rem] leading-tight font-semibold tracking-[-0.02em] text-balance">
+        <h2 class="max-w-lg font-display text-[1.75rem] leading-tight font-semibold tracking-[-0.02em] text-balance">
           Sunshine means it passed
         </h2>
-        <p class="mt-4 max-w-lg leading-relaxed text-pretty text-muted">
+        <p class="mt-4 max-w-lg leading-relaxed text-pretty text-ink-2">
           Every run gets a little weather. On a good day it's all sun, so the one storm is easy to spot, in the window and
           in the menu bar.
         </p>
-        <ul class="mt-10 border-t border-hairline">
+        <ul class="mt-10 border-t border-line">
           {
             states.map((state) => (
-              <li class="flex items-start gap-4 border-b border-hairline py-4 sm:items-center">
+              <li class="flex items-start gap-4 border-b border-line py-4 sm:items-center">
                 <Weather kind={state.kind} class:list={["size-6", state.tint]} />
                 <div class="flex flex-col gap-0.5 sm:flex-row sm:gap-0">
                   <span class="font-semibold sm:w-32 sm:shrink-0">{state.label}</span>
-                  <span class="text-muted">{state.text}</span>
+                  <span class="text-ink-2">{state.text}</span>
                 </div>
               </li>
             ))
@@ -127,19 +128,19 @@ const plist = `<key>Label</key>
       </section>
 
       <section class="pt-24 md:pt-32">
-        <h2 class="max-w-lg font-rounded text-[1.75rem] leading-tight font-semibold tracking-[-0.02em] text-balance">
+        <h2 class="max-w-lg font-display text-[1.75rem] leading-tight font-semibold tracking-[-0.02em] text-balance">
           A friendly face on launchd
         </h2>
-        <p class="mt-4 max-w-lg leading-relaxed text-pretty text-muted">
+        <p class="mt-4 max-w-lg leading-relaxed text-pretty text-ink-2">
           Sundial isn't a server, a cron wrapper, or a cloud service. It's a native front end to the scheduler already
           built into your Mac.
         </p>
-        <ul class="mt-10 grid gap-x-10 border-t border-hairline sm:grid-cols-2">
+        <ul class="mt-10 grid gap-x-10 border-t border-line sm:grid-cols-2">
           {
             features.map((feature) => (
-              <li class="border-b border-hairline py-6">
+              <li class="border-b border-line py-6">
                 <h3 class="font-semibold">{feature.title}</h3>
-                <p class="mt-1.5 leading-relaxed text-pretty text-muted">{feature.text}</p>
+                <p class="mt-1.5 leading-relaxed text-pretty text-ink-2">{feature.text}</p>
               </li>
             ))
           }
@@ -147,26 +148,26 @@ const plist = `<key>Label</key>
       </section>
 
       <section class="pt-24 md:pt-32">
-        <h2 class="max-w-lg font-rounded text-[1.75rem] leading-tight font-semibold tracking-[-0.02em] text-balance">
+        <h2 class="max-w-lg font-display text-[1.75rem] leading-tight font-semibold tracking-[-0.02em] text-balance">
           A job is four things
         </h2>
-        <p class="mt-4 max-w-lg leading-relaxed text-pretty text-muted">
+        <p class="mt-4 max-w-lg leading-relaxed text-pretty text-ink-2">
           A name, a command, a folder, and a schedule. Sundial writes the launch agent for you and keeps it in sync when
           you edit, pause, or delete the job.
         </p>
-        <div class="mt-10 overflow-hidden rounded-[10px] border border-hairline bg-paper">
-          <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-8 gap-y-3 bg-plate px-5 py-5 text-[0.9375rem]">
+        <div class="mt-10 overflow-hidden rounded-[10px] border border-line bg-page">
+          <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-8 gap-y-3 bg-card px-5 py-5 text-[0.9375rem]">
             {
               job.map(([label, value]) => (
                 <>
-                  <dt class="text-muted">{label}</dt>
+                  <dt class="text-ink-2">{label}</dt>
                   <dd class:list={["min-w-0 text-right break-words", { "font-mono text-[0.875rem]": label === "Command" }]}>{value}</dd>
                 </>
               ))
             }
           </dl>
-          <figure class="border-t border-hairline">
-            <figcaption class="truncate border-b border-hairline px-5 py-2.5 font-mono text-[0.8125rem] text-muted">
+          <figure class="border-t border-line">
+            <figcaption class="truncate border-b border-line px-5 py-2.5 font-mono text-[0.8125rem] text-ink-2">
               ~/Library/LaunchAgents/com.grahamotte.sundial.job.….plist
             </figcaption>
             <pre class="overflow-x-auto px-5 py-4 font-mono text-[0.8125rem] leading-relaxed"><code>{plist}</code></pre>
@@ -175,15 +176,15 @@ const plist = `<key>Label</key>
       </section>
 
       <section class="pt-24 pb-24 md:pt-32 md:pb-32">
-        <div class="flex flex-col items-start gap-6 rounded-[14px] border border-hairline bg-plate px-5 py-8 sm:px-8 sm:py-10">
+        <div class="flex flex-col items-start gap-6 rounded-[14px] border border-line bg-card px-5 py-8 sm:px-8 sm:py-10">
           <div class="flex items-center gap-5">
             <img src="/icon.png" alt="" width="64" height="64" class="size-16 shrink-0" loading="lazy" />
             <div>
-              <h2 class="font-rounded text-[1.375rem] font-semibold tracking-[-0.015em]">Give Sundial a try</h2>
-              <p class="mt-1 text-muted">Install with Homebrew, then update with <code class="font-mono text-[0.92em]">brew upgrade</code>.</p>
+              <h2 class="font-display text-[1.375rem] font-semibold tracking-[-0.015em]">Give Sundial a try</h2>
+              <p class="mt-1 text-ink-2">Install with Homebrew, then update with <code class="font-mono text-[0.92em]">brew upgrade</code>.</p>
             </div>
           </div>
-          <InstallCommand command={install} class="bg-paper" />
+          <InstallCommand command={install} class="bg-page" />
         </div>
       </section>
     </div>
