@@ -1,0 +1,39 @@
+---
+import config from "../../../config.json";
+import { headerLinks, type Site } from "../lib/site";
+import Sundial from "./Sundial.astro";
+
+const site: Site = config.site;
+---
+
+<header data-header class="sticky top-0 z-10 bg-page/85 backdrop-blur-md lg:static lg:bg-transparent lg:backdrop-blur-none">
+  <div class="mx-auto flex w-full max-w-site items-center justify-between px-6 py-4 sm:px-8 lg:py-5">
+    <a href="/" class="flex items-center gap-2.5 font-display text-[1.0625rem] font-semibold no-underline">
+      <img src="/icon.png" alt="" width="28" height="28" class="size-7" />
+      {site.title}
+    </a>
+    <div class="flex items-center gap-5">
+      <div data-header-dial class="flex items-center gap-2 opacity-0 transition-opacity duration-300 lg:hidden" aria-hidden="true">
+        <Sundial name="header" size="small" class="w-10" />
+        <span data-clock class="font-display text-sm font-semibold tabular-nums"></span>
+      </div>
+      {
+        headerLinks(site, config.githubRepo).map(({ label, url }) => (
+          <a href={url} class="text-[0.9375rem] text-ink-2 no-underline hover:text-ink">{label}</a>
+        ))
+      }
+    </div>
+  </div>
+</header>
+
+<script>
+  const headerDial = document.querySelector<HTMLElement>("[data-header-dial]");
+  const heroDial = document.querySelector("[data-hero-dial]");
+  if (headerDial && heroDial) {
+    new IntersectionObserver(([entry]) => headerDial.classList.toggle("opacity-0", entry.isIntersecting), {
+      rootMargin: "-64px 0px 0px 0px",
+    }).observe(heroDial);
+  } else {
+    headerDial?.classList.remove("opacity-0");
+  }
+</script>

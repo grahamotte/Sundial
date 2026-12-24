@@ -2,15 +2,17 @@
 
 @theme {
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
-  --font-rounded: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-display: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
-  --color-paper: light-dark(#fffdf8, #1c1f21);
-  --color-plate: light-dark(#faf7f0, #23272a);
+  --container-site: 72rem;
+  --color-page: light-dark(#fffdf8, #1c1f21);
+  --color-card: light-dark(#faf7f0, #23272a);
   --color-ink: light-dark(#073642, #eee8d5);
-  --color-muted: light-dark(#4f646b, #93a1a1);
-  --color-hairline: light-dark(#e9e4d8, #343a3d);
+  --color-ink-2: light-dark(#4f646b, #93a1a1);
+  --color-ink-3: light-dark(#4f646b, #93a1a1);
+  --color-line: light-dark(#e9e4d8, #343a3d);
   --color-horizon: light-dark(#cfc8b6, #4a5357);
-  --color-selection: light-dark(#ebe4d1, #384044);
+  --color-wash: light-dark(#ebe4d1, #384044);
   --color-slate: light-dark(#586e75, #657b83);
   --color-sun: light-dark(#a07800, #d9a400);
   --color-sunlight: #b58900;
@@ -22,11 +24,12 @@
 
 @media (prefers-contrast: more) {
   :root {
-    --color-paper: light-dark(#ffffff, #0f1112);
-    --color-plate: light-dark(#f4f1e8, #15181a);
+    --color-page: light-dark(#ffffff, #0f1112);
+    --color-card: light-dark(#f4f1e8, #15181a);
     --color-ink: light-dark(#002b36, #fdf6e3);
-    --color-muted: light-dark(#3d4f55, #b8c4c4);
-    --color-hairline: light-dark(#93a1a1, #6a7478);
+    --color-ink-2: light-dark(#3d4f55, #b8c4c4);
+    --color-ink-3: light-dark(#3d4f55, #b8c4c4);
+    --color-line: light-dark(#93a1a1, #6a7478);
     --color-horizon: light-dark(#657b83, #8c979b);
     --color-sun: light-dark(#7a5c00, #f0c33c);
     --color-sky: light-dark(#15577f, #6cb6ec);
@@ -40,7 +43,7 @@
   color-scheme: light dark;
   font-family: var(--font-sans);
   color: var(--color-ink);
-  background: var(--color-paper);
+  background: var(--color-page);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   scrollbar-color: var(--color-horizon) transparent;
@@ -67,7 +70,12 @@ a:hover {
   text-decoration-color: currentColor;
 }
 
-.sky {
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  pointer-events: none;
   --sky-tint: #f4a259;
   --sky-strength: 28%;
   background: radial-gradient(
@@ -78,14 +86,14 @@ a:hover {
 }
 
 @media (prefers-color-scheme: dark) {
-  .sky {
+  body::before {
     --sky-tint: #b58900;
     --sky-strength: 14%;
   }
 }
 
 .prose-policy h1 {
-  font-family: var(--font-rounded);
+  font-family: var(--font-display);
   font-size: 2rem;
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -93,14 +101,30 @@ a:hover {
 
 .prose-policy h2 {
   padding-top: 1.25rem;
-  font-family: var(--font-rounded);
+  font-family: var(--font-display);
   font-size: 1.125rem;
   font-weight: 600;
 }
 
-.prose-policy p {
-  color: var(--color-muted);
+.prose-policy h3 {
+  padding-top: 0.5rem;
+  font-weight: 600;
+}
+
+.prose-policy p,
+.prose-policy li {
+  color: var(--color-ink-2);
   line-height: 1.65;
+}
+
+.prose-policy ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+
+.prose-policy strong {
+  color: var(--color-ink);
+  font-weight: 600;
 }
 
 .prose-policy code {
